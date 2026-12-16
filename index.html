@@ -376,9 +376,9 @@
 
     <div class="subbar">
       <select id="modelSelect" aria-label="Model">
-        <option value="@cf/meta/llama-3.1-8b-instruct">Llama 3.1 8B</option>
-        <option value="@cf/meta/llama-3.2-11b-vision-instruct">Llama 3.2 11B Vision</option>
-        <option value="@cf/deepseek-ai/deepseek-r1-distill-qwen-32b">DeepSeek R1 Distill Qwen 32B</option>
+        <option value="@cf/meta/llama-4-scout-17b-16e-instruct">Llama 4 Scout 17B</option>
+        <option value="@cf/zai-org/glm-4.7-flash">GLM 4.7 Flash</option>
+        <option value="@cf/meta/llama-3.2-11b-vision-instruct">Llama 3.2 11B Vision (auto-agree)</option>
       </select>
       <div class="status">
         <span id="statusDot" class="dot"></span>
@@ -389,7 +389,7 @@
     <main id="feed" class="feed">
       <div id="emptyState" class="empty">
         <h1>Axion™</h1>
-        <p>Sign in with a username or Discord to start chatting. Each signed-in account gets 100 requests per day.</p>
+        <p>Sign in with a username or Discord to chat. Each signed-in user has a 100-request daily limit.</p>
       </div>
     </main>
 
@@ -433,11 +433,18 @@
     const WORKER_URL = "https://nexus.axmcp.workers.dev/";
     const DAILY_LIMIT = 100;
 
-    const DISCORD_CLIENT_ID = "1582670785263444042";
+    const DISCORD_CLIENT_ID = "YOUR_DISCORD_CLIENT_ID";
     const DISCORD_REDIRECT_URI = window.location.origin + window.location.pathname;
 
     const HISTORY_KEY = "axion_messages_v1";
     const SESSION_KEY = "axion_session_v1";
+    const AGREED_KEY = "axion_agreed_models_v1";
+
+    const LICENSE_AGREE_MODELS = new Set([
+      "@cf/meta/llama-3.2-11b-vision-instruct",
+      "@cf/meta/llama-3.2-3b-instruct",
+      "@cf/meta/llama-3.2-1b-instruct"
+    ]);
 
     const feedEl = document.getElementById("feed");
     const emptyEl = document.getElementById("emptyState");
@@ -472,6 +479,24 @@
         return `discord:${session.id}`;
       }
       return `${session.provider || "local"}:${cleanName}`;
+    }
+
+    function getAgreedModels() {
+      try {
+        const raw = localStorage.getItem(AGREED_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    function markModelAgreed(modelId) {
+      const set = getAgreedModels();
+      set.add(modelId);
+      try {
+        localStorage.setItem(AGREED_KEY, JSON.stringify([...set]));
+      } catch (_) {}
     }
 
     function setStatus(label, isErr = false) {
@@ -527,11 +552,7 @@
     }
 
     function openModal() {
-      if (session && session.provider === "local") {
-        usernameInput.value = session.name || "";
-      } else {
-        usernameInput.value = "";
-      }
+      usernameInput.value = session && session.provider === "local" ? (session.name || "") : "";
       authModal.classList.add("open");
     }
 
@@ -583,10 +604,7 @@
       e.preventDefault();
       const name = usernameInput.value.trim();
       if (!name) return;
-      session = {
-        provider: "local",
-        name
-      };
+      session = { provider: "local", name };
       passwordInput.value = "";
       saveSession();
       closeModal();
@@ -705,6 +723,18 @@
       renderFeed();
     });
 
+    function buildPayloadMessages(model, latestUserText) {
+      const base = [...messages.slice(-15), { role: "user", content: latestUserText }];
+      if (LICENSE_AGREE_MODELS.has(model) && !getAgreedModels().has(model)) {
+        return [
+          { role: "user", content: "agree" },
+          { role: "assistant", content: "I agree to the license terms." },
+          ...base
+        ];
+      }
+      return base;
+    }
+
     formEl.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (streaming) return;
@@ -717,6 +747,8 @@
 
       const text = inputEl.value.trim();
       if (!text) return;
+
+      const selectedModel = modelSelect.value;
 
       inputEl.value = "";
       resizeInput();
@@ -731,6 +763,7 @@
       setStatus("Working...");
 
       try {
+        const payloadMessages = buildPayloadMessages(selectedModel, text);
         const res = await fetch(WORKER_URL, {
           method: "POST",
           headers: {
@@ -738,8 +771,8 @@
             "X-Axion-User": userKey
           },
           body: JSON.stringify({
-            model: modelSelect.value,
-            messages: messages.slice(-16),
+            model: selectedModel,
+            messages: payloadMessages,
             user: userKey
           })
         });
@@ -790,6 +823,10 @@
               }
             } catch (_) {}
           }
+        }
+
+        if (LICENSE_AGREE_MODELS.has(selectedModel)) {
+          markModelAgreed(selectedModel);
         }
 
         if (!full) {

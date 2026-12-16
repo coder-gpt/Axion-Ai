@@ -3,1123 +3,574 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nexus AI — Local Termux Interface</title>
+  <meta name="theme-color" content="#0d1117" />
+  <title>Axion™ AI</title>
   <style>
     :root {
-      --bg-base: #0d0f12;
-      --bg-surface: #15181e;
-      --bg-elevated: #1e222b;
-      --bg-glass: rgba(21, 24, 30, 0.78);
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text-primary: #eceef2;
-      --text-secondary: #9aa0ac;
-      --text-muted: #636975;
-      --accent-gemini: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
-      --accent-claude: #d97757;
-      --accent-grok: #ffffff;
-      --user-bubble: #232732;
-      --radius-lg: 20px;
-      --radius-md: 12px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      --font-serif: Georgia, "Times New Roman", serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --bg-app: #0d1117;
+      --bg-panel: #161b22;
+      --bg-card: #1c222b;
+      --bg-user: #253349;
+      --border: #2b3442;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --danger: #f85149;
+      --ok: #3fb950;
+      --radius: 14px;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      background-color: var(--bg-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      height: 100dvh;
-      display: flex;
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
       overflow: hidden;
     }
 
-    /* Sidebar (ChatGPT + Claude style) */
-    .sidebar {
-      width: 270px;
-      background: #090a0d;
-      border-right: 1px solid var(--border-subtle);
+    .app {
       display: flex;
       flex-direction: column;
-      transition: transform 0.25s ease;
-      z-index: 40;
+      height: 100dvh;
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--bg-app);
     }
 
-    .sidebar-header {
-      padding: 16px;
+    header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--border-subtle);
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
-    .brand {
+    .brand-group {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.4px;
+      min-width: 0;
     }
 
-    .brand-orb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--accent-gemini);
-      box-shadow: 0 0 14px rgba(155, 114, 203, 0.5);
-    }
-
-    .new-chat-btn {
-      margin: 14px;
-      padding: 11px 14px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      border-radius: var(--radius-md);
-      font-size: 14px;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .new-chat-btn:hover {
-      background: #272c37;
-    }
-
-    .chat-history {
-      flex: 1;
-      overflow-y: auto;
-      padding: 4px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .history-item {
-      padding: 10px 12px;
+    .brand-badge {
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      cursor: pointer;
+      background: var(--accent-soft);
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
 
-    .history-item:hover, .history-item.active {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-    }
-
-    .delete-chat {
-      opacity: 0.5;
-      font-size: 12px;
-      padding: 2px 6px;
-    }
-    .delete-chat:hover { opacity: 1; color: #ff6b6b; }
-
-    .sidebar-footer {
-      padding: 14px;
-      border-top: 1px solid var(--border-subtle);
-      font-size: 12px;
-      color: var(--text-secondary);
+    .header-controls {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
-    .status-pill {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--bg-surface);
-      padding: 6px 10px;
+    .quota-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      border: 1px solid var(--border-subtle);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .quota-pill.low {
+      border-color: rgba(248, 81, 73, 0.5);
+      color: #ff7b72;
+    }
+
+    .btn {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #07101d;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #11161d;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    select.model-select {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      max-width: 68%;
+    }
+
+    .status-text {
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
     }
 
     .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #ef4444;
-    }
-    .dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
-
-    /* Main Workspace */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      min-width: 0;
+      background: var(--ok);
+      display: inline-block;
     }
 
-    /* Top Bar */
-    .topbar {
-      height: 58px;
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-subtle);
-      background: var(--bg-glass);
-      backdrop-filter: blur(14px);
-      z-index: 20;
+    .dot.warn {
+      background: var(--danger);
     }
 
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .icon-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-secondary);
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 18px;
-    }
-    .icon-btn:hover {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-    }
-
-    /* Model Selector Pill */
-    .model-select-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    select.model-select {
-      appearance: none;
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      padding: 7px 30px 7px 12px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      max-width: 195px;
-      text-overflow: ellipsis;
-    }
-
-    .model-select-wrap::after {
-      content: "▾";
-      position: absolute;
-      right: 10px;
-      color: var(--text-secondary);
-      pointer-events: none;
-      font-size: 12px;
-    }
-
-    /* Messages Stream */
-    .chat-container {
+    main#chat {
       flex: 1;
       overflow-y: auto;
-      padding: 20px 16px 32px;
+      padding: 16px 14px 24px;
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 14px;
       scroll-behavior: smooth;
     }
 
-    .welcome-screen {
+    .empty-state {
       margin: auto;
-      max-width: 560px;
       text-align: center;
-      padding: 20px;
+      max-width: 420px;
+      padding: 24px 16px;
+      color: var(--muted);
     }
 
-    .welcome-title {
-      font-size: 28px;
-      font-weight: 700;
-      background: var(--accent-gemini);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 10px;
+    .empty-state h2 {
+      margin: 0 0 8px;
+      color: var(--text);
+      font-size: 20px;
     }
 
-    .welcome-sub {
-      color: var(--text-secondary);
-      font-size: 14.5px;
-      line-height: 1.5;
-      margin-bottom: 24px;
-    }
-
-    .starter-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      text-align: left;
-    }
-
-    .starter-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      padding: 14px;
-      border-radius: 14px;
-      cursor: pointer;
-      transition: border-color 0.15s, transform 0.1s;
-    }
-
-    .starter-card:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
-    }
-
-    .starter-card strong {
-      display: block;
-      font-size: 13.5px;
-      margin-bottom: 4px;
-      color: var(--text-primary);
-    }
-
-    .starter-card span {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    /* Message Bubbles */
-    .message {
-      max-width: 780px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      gap: 14px;
-      line-height: 1.65;
-      font-size: 15px;
-    }
-
-    .message.user {
-      justify-content: flex-end;
-    }
-
-    .message.user .bubble {
-      background: var(--user-bubble);
-      border: 1px solid var(--border-subtle);
-      padding: 12px 16px;
-      border-radius: 18px 18px 4px 18px;
-      max-width: 82%;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .ai-avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .ai-avatar span {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--accent-gemini);
-    }
-
-    .ai-content {
-      flex: 1;
-      min-width: 0;
-      font-family: var(--font-serif); /* Claude-inspired readable prose */
-      font-size: 15.5px;
-      color: var(--text-primary);
-    }
-
-    /* Grok/Claude collapsible thinking block */
-    details.think-box {
-      background: rgba(255, 255, 255, 0.03);
-      border-left: 2px solid var(--accent-claude);
-      border-radius: 0 8px 8px 0;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      font-family: var(--font-sans);
+    .empty-state p {
+      margin: 0 0 14px;
       font-size: 13px;
-      color: var(--text-secondary);
     }
 
-    details.think-box summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--accent-claude);
-      user-select: none;
-    }
-
-    details.think-box p {
-      margin-top: 8px;
+    .msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 90%;
+      padding: 11px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      word-wrap: break-word;
       white-space: pre-wrap;
     }
 
-    /* Code blocks (Claude Artifact / ChatGPT style) */
-    pre {
-      background: #090b0e;
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      margin: 12px 0;
-      overflow: hidden;
-      font-family: var(--font-mono);
+    .msg.user {
+      align-self: flex-end;
+      background: var(--bg-user);
+      border-color: rgba(88, 166, 255, 0.3);
     }
 
-    .code-header {
-      background: #13161c;
-      padding: 6px 12px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border-subtle);
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--bg-panel);
+      max-width: 95%;
     }
 
-    .copy-btn {
-      background: transparent;
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      padding: 2px 8px;
-      border-radius: 6px;
+    .msg.error {
+      align-self: center;
+      background: rgba(248, 81, 73, 0.12);
+      border-color: rgba(248, 81, 73, 0.45);
+      color: #ffa198;
+      font-size: 13px;
+    }
+
+    .msg-role {
       font-size: 11px;
-      cursor: pointer;
-    }
-    .copy-btn:hover { color: #fff; border-color: #fff; }
-
-    code {
-      font-family: var(--font-mono);
-      font-size: 13px;
-    }
-
-    pre code {
-      display: block;
-      padding: 12px;
-      overflow-x: auto;
-      color: #e2e8f0;
-      line-height: 1.5;
-    }
-
-    p code {
-      background: rgba(255,255,255,0.08);
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 13.5px;
-    }
-
-    /* Composer Area (Gemini + Grok hybrid) */
-    .composer-wrap {
-      padding: 10px 14px 16px;
-      background: linear-gradient(to top, var(--bg-base) 75%, transparent);
-    }
-
-    .composer-box {
-      max-width: 780px;
-      margin: 0 auto;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      padding: 10px 14px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
-      transition: border-color 0.2s;
-    }
-
-    .composer-box:focus-within {
-      border-color: #8ab4f8;
-    }
-
-    textarea#promptInput {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      font-size: 15px;
-      resize: none;
-      max-height: 160px;
-      outline: none;
-      line-height: 1.45;
-    }
-
-    .composer-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 8px;
-      padding-top: 6px;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .pill-toggles {
-      display: flex;
-      gap: 8px;
-    }
-
-    .mode-pill {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.15s;
-    }
-
-    .mode-pill.active {
-      background: rgba(217, 119, 87, 0.16);
-      border-color: var(--accent-claude);
-      color: #f3a68c;
-    }
-
-    .send-btn {
-      background: var(--text-primary);
-      color: #090a0d;
-      border: none;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
       font-weight: 700;
-      cursor: pointer;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .composer {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.1s, opacity 0.15s;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 10px 14px 14px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
-    .send-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
+    textarea#prompt {
+      flex: 1;
+      resize: none;
+      min-height: 44px;
+      max-height: 150px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.4;
+      outline: none;
     }
 
-    .send-btn.stop {
-      background: #ef4444;
-      color: #fff;
+    textarea#prompt:focus {
+      border-color: var(--accent);
     }
 
-    /* Settings Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 60;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      width: 100%;
-      max-width: 440px;
-      padding: 20px;
+    .btn-send {
+      min-width: 68px;
+      height: 44px;
+      border-radius: 12px;
+      font-size: 14px;
     }
 
-    .modal h3 {
-      font-size: 17px;
-      margin-bottom: 14px;
-    }
-
-    .field {
-      margin-bottom: 14px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      margin-bottom: 5px;
-    }
-
-    .field input, .field select, .field textarea {
-      width: 100%;
-      background: var(--bg-base);
-      border: 1px solid var(--border-strong);
-      color: var(--text-primary);
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-family: var(--font-sans);
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-    }
-    .btn.primary {
-      background: #eceef2;
-      color: #0d0f12;
-    }
-
-    /* Mobile Drawer */
-    @media (max-width: 768px) {
-      .sidebar {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        transform: translateX(-100%);
-      }
-      .sidebar.open {
-        transform: translateX(0);
-      }
-      .overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(0,0,0,0.55);
-        z-index: 30;
-        display: none;
-      }
-      .overlay.open { display: block; }
+    footer.legal-bar {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 4px 10px 8px;
+      background: var(--bg-panel);
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
-
-  <div class="overlay" id="overlay" onclick="toggleSidebar(false)"></div>
-
-  <!-- Sidebar -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <div class="brand">
-        <div class="brand-orb"></div>
-        <span>NEXUS LOCAL</span>
-      </div>
-      <button class="icon-btn" onclick="toggleSidebar(false)" title="Close">✕</button>
-    </div>
-
-    <button class="new-chat-btn" onclick="createNewChat()">
-      <span>+ New Session</span>
-      <span style="font-size:11px;color:var(--text-muted)">⌘K</span>
-    </button>
-
-    <div class="chat-history" id="chatHistory"></div>
-
-    <div class="sidebar-footer">
-      <div class="status-pill">
-        <span class="dot" id="statusDot"></span>
-        <span id="statusText">Checking...</span>
-      </div>
-      <button class="icon-btn" onclick="checkConnection()" title="Refresh Models">↻</button>
-    </div>
-  </aside>
-
-  <!-- Main Workspace -->
-  <main class="main">
-    <header class="topbar">
-      <div class="topbar-left">
-        <button class="icon-btn" onclick="toggleSidebar(true)" title="Menu">☰</button>
-        <div class="model-select-wrap">
-          <select class="model-select" id="modelSelect" onchange="saveSelectedModel()">
-            <option value="qwen3.5:0.8b">qwen3.5:0.8b</option>
-          </select>
+  <div class="app">
+    <header>
+      <div class="brand-group">
+        <div class="brand-badge">A</div>
+        <div>
+          <div class="brand-title">Axion™</div>
+          <div class="brand-sub">Axion™ Cloud Inference</div>
         </div>
       </div>
-      <button class="icon-btn" onclick="openSettings()" title="Connection Settings">⚙</button>
+      <div class="header-controls">
+        <div id="quotaBadge" class="quota-pill" title="Daily request limit (resets 00:00 UTC)">
+          100 / 100 left
+        </div>
+        <button id="clearBtn" class="btn" type="button" title="Clear chat">Clear</button>
+      </div>
     </header>
 
-    <div class="chat-container" id="chatContainer"></div>
-
-    <div class="composer-wrap">
-      <div class="composer-box">
-        <textarea id="promptInput" rows="1" placeholder="Ask your local Termux AI anything..."></textarea>
-        <div class="composer-toolbar">
-          <div class="pill-toggles">
-            <button class="mode-pill" id="thinkToggle" onclick="toggleThinkMode()">
-              <span>✦</span> Deep Think
-            </button>
-            <button class="mode-pill" onclick="clearCurrentChat()">
-              <span>⌫</span> Clear
-            </button>
-          </div>
-          <button class="send-btn" id="sendBtn" onclick="handleSend()">↑</button>
-        </div>
+    <div class="toolbar">
+      <select id="modelSelect" class="model-select" aria-label="Choose AI model">
+        <option value="@cf/meta/llama-3.1-8b-instruct">Llama 3.1 8B Instruct</option>
+        <option value="@cf/meta/llama-3.2-11b-vision-instruct">Llama 3.2 11B Vision</option>
+        <option value="@cf/deepseek-ai/deepseek-r1-distill-qwen-32b">DeepSeek R1 Distill Qwen 32B</option>
+      </select>
+      <div class="status-text">
+        <span id="statusDot" class="dot"></span>
+        <span id="statusLabel">Ready</span>
       </div>
     </div>
-  </main>
 
-  <!-- Settings Modal -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal">
-      <h3>Local Engine Connection</h3>
-      <div class="field">
-        <label>Backend API Type</label>
-        <select id="apiTypeInput">
-          <option value="ollama">Ollama (Default :11434)</option>
-          <option value="openai">llama.cpp / OpenAI-Compatible (:8080)</option>
-        </select>
+    <main id="chat">
+      <div id="emptyState" class="empty-state">
+        <h2>Axion™ Assistant</h2>
+        <p>Powered by Cloudflare Workers AI at <code>nexus.axmcp.workers.dev</code> with a 100-request daily limit.</p>
       </div>
-      <div class="field">
-        <label>Local Endpoint URL</label>
-        <input type="text" id="endpointInput" placeholder="http://127.0.0.1:11434" />
-      </div>
-      <div class="field">
-        <label>Custom Model Name (if not auto-listed)</label>
-        <input type="text" id="customModelInput" placeholder="e.g. qwen3.5:0.8b" />
-      </div>
-      <div class="field">
-        <label>System Prompt</label>
-        <textarea id="systemPromptInput" rows="2" placeholder="You are a concise, intelligent assistant."></textarea>
-      </div>
-      <div class="modal-actions">
-        <button class="btn" onclick="closeSettings()">Cancel</button>
-        <button class="btn primary" onclick="saveSettings()">Save & Connect</button>
-      </div>
-    </div>
+    </main>
+
+    <form id="composerForm" class="composer">
+      <textarea
+        id="prompt"
+        rows="1"
+        placeholder="Message Axion™..."
+        autocomplete="off"
+        autocapitalize="sentences"
+        spellcheck="true"
+      ></textarea>
+      <button id="sendBtn" class="btn btn-primary btn-send" type="submit">Send</button>
+    </form>
+
+    <footer class="legal-bar">Axion™ — Daily limit: 100 requests</footer>
   </div>
 
   <script>
-    const DEFAULT_SETTINGS = {
-      apiType: 'ollama',
-      endpoint: 'http://127.0.0.1:11434',
-      model: 'qwen3.5:0.8b',
-      systemPrompt: 'You are a helpful, clear, and concise AI running locally on Android.',
-      thinkMode: false
-    };
+    const WORKER_URL = "https://nexus.axmcp.workers.dev/";
+    const DAILY_LIMIT = 100;
+    const STORAGE_KEY = "axion_chat_history_v1";
 
-    let settings = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('nexus_settings') || '{}') };
-    let chats = JSON.parse(localStorage.getItem('nexus_chats') || '[]');
-    let currentChatId = localStorage.getItem('nexus_active_chat') || null;
-    let abortController = null;
+    const chatEl = document.getElementById("chat");
+    const emptyStateEl = document.getElementById("emptyState");
+    const formEl = document.getElementById("composerForm");
+    const promptEl = document.getElementById("prompt");
+    const sendBtn = document.getElementById("sendBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const modelSelect = document.getElementById("modelSelect");
+    const quotaBadge = document.getElementById("quotaBadge");
+    const statusDot = document.getElementById("statusDot");
+    const statusLabel = document.getElementById("statusLabel");
 
-    const promptInput = document.getElementById('promptInput');
-    const chatContainer = document.getElementById('chatContainer');
-    const sendBtn = document.getElementById('sendBtn');
+    let messages = [];
+    let isStreaming = false;
 
-    // Auto-resize textarea
-    promptInput.addEventListener('input', () => {
-      promptInput.style.height = 'auto';
-      promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + 'px';
-    });
-
-    promptInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 768) {
-        e.preventDefault();
-        handleSend();
-      }
-    });
-
-    function toggleSidebar(open) {
-      document.getElementById('sidebar').classList.toggle('open', open);
-      document.getElementById('overlay').classList.toggle('open', open);
-    }
-
-    function toggleThinkMode() {
-      settings.thinkMode = !settings.thinkMode;
-      document.getElementById('thinkToggle').classList.toggle('active', settings.thinkMode);
-      localStorage.setItem('nexus_settings', JSON.stringify(settings));
-    }
-
-    function openSettings() {
-      document.getElementById('apiTypeInput').value = settings.apiType;
-      document.getElementById('endpointInput').value = settings.endpoint;
-      document.getElementById('customModelInput').value = settings.model;
-      document.getElementById('systemPromptInput').value = settings.systemPrompt;
-      document.getElementById('settingsModal').classList.add('open');
-    }
-
-    function closeSettings() {
-      document.getElementById('settingsModal').classList.remove('open');
-    }
-
-    function saveSettings() {
-      settings.apiType = document.getElementById('apiTypeInput').value;
-      settings.endpoint = document.getElementById('endpointInput').value.replace(/\/+$/, '');
-      const customModel = document.getElementById('customModelInput').value.trim();
-      if (customModel) settings.model = customModel;
-      settings.systemPrompt = document.getElementById('systemPromptInput').value.trim();
-      localStorage.setItem('nexus_settings', JSON.stringify(settings));
-      closeSettings();
-      checkConnection();
-    }
-
-    function saveSelectedModel() {
-      settings.model = document.getElementById('modelSelect').value;
-      localStorage.setItem('nexus_settings', JSON.stringify(settings));
-    }
-
-    async function checkConnection() {
-      const dot = document.getElementById('statusDot');
-      const statusText = document.getElementById('statusText');
-      const select = document.getElementById('modelSelect');
-
+    function loadHistory() {
       try {
-        const url = settings.apiType === 'ollama'
-          ? `${settings.endpoint}/api/tags`
-          : `${settings.endpoint}/v1/models`;
-
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-
-        dot.classList.add('online');
-        statusText.textContent = 'Connected';
-
-        const models = settings.apiType === 'ollama'
-          ? (data.models || []).map(m => m.name)
-          : (data.data || []).map(m => m.id);
-
-        if (models.length > 0) {
-          select.innerHTML = models.map(m => `<option value="${m}">${m}</option>`).join('');
-          if (models.includes(settings.model)) {
-            select.value = settings.model;
-          } else {
-            settings.model = models[0];
-            select.value = models[0];
-          }
-        } else {
-          select.innerHTML = `<option value="${settings.model}">${settings.model}</option>`;
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) messages = parsed;
         }
-      } catch (err) {
-        dot.classList.remove('online');
-        statusText.textContent = 'Offline (CORS/Server)';
-        select.innerHTML = `<option value="${settings.model}">${settings.model}</option>`;
-      }
-    }
-
-    function createNewChat() {
-      const id = 'chat_' + Date.now();
-      chats.unshift({ id, title: 'New Conversation', messages: [] });
-      currentChatId = id;
-      saveChats();
-      renderSidebar();
-      renderMessages();
-      toggleSidebar(false);
-    }
-
-    function deleteChat(e, id) {
-      e.stopPropagation();
-      chats = chats.filter(c => c.id !== id);
-      if (currentChatId === id) {
-        currentChatId = chats[0]?.id || null;
-      }
-      saveChats();
-      renderSidebar();
+      } catch (_) {}
       renderMessages();
     }
 
-    function clearCurrentChat() {
-      const chat = getActiveChat();
-      if (!chat) return;
-      chat.messages = [];
-      chat.title = 'New Conversation';
-      saveChats();
-      renderSidebar();
-      renderMessages();
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-40)));
+      } catch (_) {}
     }
 
-    function getActiveChat() {
-      if (!currentChatId && chats.length === 0) {
-        createNewChat();
-      }
-      return chats.find(c => c.id === currentChatId) || chats[0];
+    function setQuotaDisplay(remaining, limit = DAILY_LIMIT) {
+      const safeRem = Math.max(0, Number.isFinite(remaining) ? remaining : limit);
+      quotaBadge.textContent = `${safeRem} / ${limit} left`;
+      quotaBadge.classList.toggle("low", safeRem <= 10);
     }
 
-    function saveChats() {
-      localStorage.setItem('nexus_chats', JSON.stringify(chats));
-      if (currentChatId) localStorage.setItem('nexus_active_chat', currentChatId);
+    function setStatus(text, isWarn = false) {
+      statusLabel.textContent = text;
+      statusDot.classList.toggle("warn", isWarn);
     }
 
-    function renderSidebar() {
-      const list = document.getElementById('chatHistory');
-      list.innerHTML = chats.map(c => `
-        <div class="history-item ${c.id === currentChatId ? 'active' : ''}" onclick="selectChat('${c.id}')">
-          <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.title)}</span>
-          <span class="delete-chat" onclick="deleteChat(event, '${c.id}')">✕</span>
-        </div>
-      `).join('');
-    }
+    function appendBubble(role, content = "") {
+      if (emptyStateEl) emptyStateEl.style.display = "none";
 
-    function selectChat(id) {
-      currentChatId = id;
-      saveChats();
-      renderSidebar();
-      renderMessages();
-      toggleSidebar(false);
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+
+      const roleLabel = document.createElement("div");
+      roleLabel.className = "msg-role";
+      roleLabel.textContent = role === "user" ? "You" : role === "assistant" ? "Axion™" : "Notice";
+
+      const body = document.createElement("div");
+      body.className = "msg-body";
+      body.textContent = content;
+
+      div.appendChild(roleLabel);
+      div.appendChild(body);
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return body;
     }
 
     function renderMessages() {
-      const chat = getActiveChat();
-      if (!chat || chat.messages.length === 0) {
-        chatContainer.innerHTML = `
-          <div class="welcome-screen">
-            <div class="welcome-title">Hello, Local Intelligence</div>
-            <div class="welcome-sub">
-              Connected directly to your Termux device. Zero cloud limits, full offline privacy.
-            </div>
-            <div class="starter-grid">
-              <div class="starter-card" onclick="useStarter('Write a clean Lua 5.1 script for a smooth dash mechanic.')">
-                <strong>⚡ Write Game Code</strong>
-                <span>Generate self-contained Lua or JS scripts</span>
-              </div>
-              <div class="starter-card" onclick="useStarter('Explain how quantization lets LLMs run inside phone RAM in 3 bullet points.')">
-                <strong>🧠 Quick Breakdown</strong>
-                <span>Summarize technical concepts clearly</span>
-              </div>
-              <div class="starter-card" onclick="useStarter('Give me 3 dark sci-fi story hooks set on an abandoned orbital station.')">
-                <strong>✦ Brainstorm Ideas</strong>
-                <span>Worldbuilding and creative prompts</span>
-              </div>
-            </div>
-          </div>
-        `;
+      chatEl.querySelectorAll(".msg").forEach((el) => el.remove());
+      if (!messages.length) {
+        if (emptyStateEl) emptyStateEl.style.display = "block";
         return;
       }
-
-      chatContainer.innerHTML = chat.messages.map(m => buildMessageHTML(m.role, m.content)).join('');
-      chatContainer.scrollTop = chatContainer.scrollHeight;
+      if (emptyStateEl) emptyStateEl.style.display = "none";
+      for (const m of messages) {
+        appendBubble(m.role, m.content);
+      }
+      chatEl.scrollTop = chatEl.scrollHeight;
     }
 
-    function useStarter(text) {
-      promptInput.value = text;
-      handleSend();
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
-    }
-
-    // Lightweight Markdown + <think> parser
-    function formatAIResponse(raw) {
-      let text = raw;
-      let thinkHtml = '';
-
-      // Extract <think>...</think> blocks (Qwen 3.5 / DeepSeek style)
-      const thinkMatch = text.match(/<think>([\s\S]*?)(?:<\/think>|$)/);
-      if (thinkMatch) {
-        const thought = thinkMatch[1].trim();
-        if (thought) {
-          thinkHtml = `<details class="think-box" open><summary>Thought Process</summary><p>${escapeHtml(thought)}</p></details>`;
+    async function refreshQuota() {
+      try {
+        const base = WORKER_URL.replace(/\/+$/, "");
+        const res = await fetch(`${base}/quota`, { method: "GET" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.remaining === "number") {
+          setQuotaDisplay(data.remaining, data.limit || DAILY_LIMIT);
         }
-        text = text.replace(/<think>[\s\S]*?(?:<\/think>|$)/, '').trim();
-      }
-
-      // Split out fenced code blocks
-      const parts = text.split(/(```[\s\S]*?```)/g);
-      const rendered = parts.map(part => {
-        if (part.startsWith('```') && part.endsWith('```')) {
-          const lines = part.slice(3, -3).split('\n');
-          const lang = lines[0].trim() || 'code';
-          const code = lines.slice(1).join('\n');
-          const id = 'code_' + Math.random().toString(36).slice(2, 9);
-          return `
-            <pre>
-              <div class="code-header">
-                <span>${escapeHtml(lang)}</span>
-                <button class="copy-btn" onclick="copyCode('${id}', this)">Copy</button>
-              </div>
-              <code id="${id}">${escapeHtml(code)}</code>
-            </pre>
-          `;
-        } else {
-          let safe = escapeHtml(part);
-          safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
-          safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-          safe = safe.replace(/\n/g, '<br>');
-          return `<p>${safe}</p>`;
-        }
-      }).join('');
-
-      return thinkHtml + rendered;
+      } catch (_) {}
     }
 
-    function copyCode(id, btn) {
-      const code = document.getElementById(id)?.innerText || '';
-      navigator.clipboard.writeText(code);
-      btn.textContent = 'Copied!';
-      setTimeout(() => btn.textContent = 'Copy', 1500);
+    function autoResizeTextarea() {
+      promptEl.style.height = "auto";
+      promptEl.style.height = Math.min(promptEl.scrollHeight, 150) + "px";
     }
 
-    function buildMessageHTML(role, content) {
-      if (role === 'user') {
-        return `<div class="message user"><div class="bubble">${escapeHtml(content)}</div></div>`;
-      }
-      return `
-        <div class="message assistant">
-          <div class="ai-avatar"><span></span></div>
-          <div class="ai-content">${formatAIResponse(content || '▍')}</div>
-        </div>
-      `;
-    }
+    promptEl.addEventListener("input", autoResizeTextarea);
 
-    async function handleSend() {
-      if (abortController) {
-        abortController.abort();
-        abortController = null;
-        setGenerating(false);
-        return;
+    promptEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        formEl.requestSubmit();
       }
+    });
 
-      const text = promptInput.value.trim();
+    clearBtn.addEventListener("click", () => {
+      if (isStreaming) return;
+      messages = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderMessages();
+    });
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isStreaming) return;
+
+      const text = promptEl.value.trim();
       if (!text) return;
 
-      const chat = getActiveChat();
-      if (chat.messages.length === 0) {
-        chat.title = text.slice(0, 34) + (text.length > 34 ? '...' : '');
-      }
+      promptEl.value = "";
+      autoResizeTextarea();
 
-      chat.messages.push({ role: 'user', content: text });
-      chat.messages.push({ role: 'assistant', content: '' });
-      promptInput.value = '';
-      promptInput.style.height = 'auto';
-      renderSidebar();
-      renderMessages();
+      messages.push({ role: "user", content: text });
+      appendBubble("user", text);
+      saveHistory();
 
-      const aiMsgIndex = chat.messages.length - 1;
-      const aiContentNodes = chatContainer.querySelectorAll('.ai-content');
-      const liveNode = aiContentNodes[aiContentNodes.length - 1];
-
-      abortController = new AbortController();
-      setGenerating(true);
-
-      const sysInstruction = settings.thinkMode
-        ? `${settings.systemPrompt} Think step-by-step inside <think> tags before giving your final answer.`
-        : settings.systemPrompt;
-
-      const apiMessages = [
-        { role: 'system', content: sysInstruction },
-        ...chat.messages.slice(0, -1)
-      ];
+      const replyBody = appendBubble("assistant", "");
+      isStreaming = true;
+      sendBtn.disabled = true;
+      setStatus("Thinking...");
 
       try {
-        if (settings.apiType === 'ollama') {
-          const res = await fetch(`${settings.endpoint}/api/chat`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              model: settings.model,
-              messages: apiMessages,
-              stream: true
-            }),
-            signal: abortController.signal
-          });
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: modelSelect.value,
+            messages: messages.slice(-16),
+          }),
+        });
 
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const reader = res.body.getReader();
-          const decoder = new TextDecoder();
+        const remHeader = res.headers.get("X-RateLimit-Remaining");
+        const limHeader = res.headers.get("X-RateLimit-Limit");
+        if (remHeader !== null) {
+          setQuotaDisplay(Number(remHeader), Number(limHeader) || DAILY_LIMIT);
+        }
 
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            const lines = decoder.decode(value, { stream: true }).split('\n');
-            for (const line of lines) {
-              if (!line.trim()) continue;
-              const json = JSON.parse(line);
-              if (json.message?.content) {
-                chat.messages[aiMsgIndex].content += json.message.content;
-                liveNode.innerHTML = formatAIResponse(chat.messages[aiMsgIndex].content);
-                chatContainer.scrollTop = chatContainer.scrollHeight;
+        if (!res.ok) {
+          let errMsg = `Request failed (${res.status})`;
+          try {
+            const errJson = await res.json();
+            if (errJson.error) errMsg = errJson.error;
+          } catch (_) {}
+          replyBody.parentElement.remove();
+          appendBubble("error", errMsg);
+          setStatus(res.status === 429 ? "Limit reached" : "Error", true);
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let fullReply = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith("data:")) continue;
+            const payload = trimmed.slice(5).trim();
+            if (!payload || payload === "[DONE]") continue;
+            try {
+              const parsed = JSON.parse(payload);
+              const token = parsed.response ?? parsed.choices?.[0]?.delta?.content ?? "";
+              if (token) {
+                fullReply += token;
+                replyBody.textContent = fullReply;
+                chatEl.scrollTop = chatEl.scrollHeight;
               }
-            }
-          }
-        } else {
-          // OpenAI / llama.cpp compatible streaming
-          const res = await fetch(`${settings.endpoint}/v1/chat/completions`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              model: settings.model,
-              messages: apiMessages,
-              stream: true
-            }),
-            signal: abortController.signal
-          });
-
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const reader = res.body.getReader();
-          const decoder = new TextDecoder();
-
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            const lines = decoder.decode(value, { stream: true }).split('\n');
-            for (const line of lines) {
-              if (!line.startsWith('data: ') || line === 'data: [DONE]') continue;
-              const json = JSON.parse(line.slice(6));
-              const delta = json.choices?.[0]?.delta?.content;
-              if (delta) {
-                chat.messages[aiMsgIndex].content += delta;
-                liveNode.innerHTML = formatAIResponse(chat.messages[aiMsgIndex].content);
-                chatContainer.scrollTop = chatContainer.scrollHeight;
-              }
-            }
+            } catch (_) {}
           }
         }
+
+        if (!fullReply) {
+          fullReply = "(Empty response)";
+          replyBody.textContent = fullReply;
+        }
+
+        messages.push({ role: "assistant", content: fullReply });
+        saveHistory();
+        setStatus("Ready", false);
+        refreshQuota();
       } catch (err) {
-        if (err.name !== 'AbortError') {
-          chat.messages[aiMsgIndex].content += `\n\n⚠️ **Connection Error:** Could not reach \`${settings.endpoint}\`. Make sure Ollama is running in Termux with \`OLLAMA_ORIGINS="*" ollama serve &\` and your browser allows local network access.`;
-          liveNode.innerHTML = formatAIResponse(chat.messages[aiMsgIndex].content);
-        }
+        replyBody.parentElement.remove();
+        appendBubble("error", err?.message || "Network error contacting Axion™ Worker.");
+        setStatus("Offline", true);
       } finally {
-        abortController = null;
-        setGenerating(false);
-        saveChats();
+        isStreaming = false;
+        sendBtn.disabled = false;
+        promptEl.focus();
       }
-    }
+    });
 
-    function setGenerating(active) {
-      sendBtn.textContent = active ? '■' : '↑';
-      sendBtn.classList.toggle('stop', active);
-    }
-
-    // Initialize
-    document.getElementById('thinkToggle').classList.toggle('active', settings.thinkMode);
-    if (!currentChatId && chats.length === 0) {
-      createNewChat();
-    } else {
-      currentChatId = currentChatId || chats[0].id;
-      renderSidebar();
-      renderMessages();
-    }
-    checkConnection();
+    loadHistory();
+    refreshQuota();
   </script>
 </body>
 </html>

@@ -3,22 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0d1117" />
-  <title>Axion™ AI</title>
+  <title>Axion™</title>
   <style>
     :root {
-      --bg-app: #0d1117;
-      --bg-panel: #161b22;
-      --bg-card: #1c222b;
-      --bg-user: #253349;
-      --border: #2b3442;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #58a6ff;
-      --accent-soft: rgba(88, 166, 255, 0.14);
-      --danger: #f85149;
-      --ok: #3fb950;
-      --radius: 14px;
+      --bg: #111317;
+      --surface: #181b20;
+      --surface-2: #20242b;
+      --border: #2a2f39;
+      --text: #eceff4;
+      --muted: #9aa2b1;
+      --accent: #4f86f7;
+      --accent-hover: #3d74e6;
+      --danger: #e05a5a;
+      --ok: #3ca36a;
     }
 
     * {
@@ -30,7 +27,7 @@
       margin: 0;
       padding: 0;
       height: 100%;
-      background: var(--bg-app);
+      background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 15px;
@@ -38,139 +35,136 @@
       overflow: hidden;
     }
 
-    .app {
+    .shell {
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      max-width: 900px;
+      max-width: 820px;
       margin: 0 auto;
-      background: var(--bg-app);
     }
 
-    header {
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 14px;
-      background: var(--bg-panel);
+      padding: 10px 14px;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
 
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(88, 166, 255, 0.35);
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 16px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: 0.2px;
+    .brand {
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 0.01em;
       white-space: nowrap;
     }
 
-    .brand-sub {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .header-controls {
+    .topbar-right {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-shrink: 0;
+      min-width: 0;
     }
 
-    .quota-pill {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 10px;
+    .quota {
       font-size: 12px;
-      font-weight: 600;
-      color: var(--text);
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 6px;
       white-space: nowrap;
     }
 
-    .quota-pill.low {
-      border-color: rgba(248, 81, 73, 0.5);
-      color: #ff7b72;
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 6px;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .btn {
-      background: var(--bg-card);
+      appearance: none;
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 11px;
+      border-radius: 6px;
+      padding: 6px 10px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
+      min-height: 34px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      min-height: 36px;
+      gap: 6px;
+      white-space: nowrap;
     }
 
-    .btn:active {
-      transform: scale(0.98);
+    .btn:hover {
+      background: #272c35;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #07101d;
-      border-color: var(--accent);
-    }
-
-    .btn-primary:disabled {
+    .btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .toolbar {
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-discord {
+      background: #2b3144;
+      border-color: #3d4663;
+      color: #eef2ff;
+    }
+
+    .btn-discord:hover {
+      background: #333b52;
+    }
+
+    .subbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 14px;
-      background: #11161d;
+      padding: 7px 14px;
+      background: var(--bg);
       border-bottom: 1px solid var(--border);
       font-size: 12px;
       flex-shrink: 0;
     }
 
-    select.model-select {
-      background: var(--bg-card);
+    select {
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 8px;
+      border-radius: 6px;
+      padding: 4px 8px;
       font-size: 12px;
-      max-width: 68%;
+      max-width: 72%;
+      outline: none;
     }
 
-    .status-text {
+    .status {
       color: var(--muted);
       display: inline-flex;
       align-items: center;
@@ -179,105 +173,93 @@
     }
 
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--ok);
-      display: inline-block;
     }
 
-    .dot.warn {
+    .dot.err {
       background: var(--danger);
     }
 
-    main#chat {
+    .feed {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 14px 24px;
+      padding: 16px 14px 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      scroll-behavior: smooth;
+      gap: 12px;
     }
 
-    .empty-state {
+    .empty {
       margin: auto;
       text-align: center;
-      max-width: 420px;
-      padding: 24px 16px;
       color: var(--muted);
-    }
-
-    .empty-state h2 {
-      margin: 0 0 8px;
-      color: var(--text);
-      font-size: 20px;
-    }
-
-    .empty-state p {
-      margin: 0 0 14px;
+      max-width: 360px;
       font-size: 13px;
     }
 
+    .empty h1 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
     .msg {
-      display: flex;
-      flex-direction: column;
-      max-width: 90%;
-      padding: 11px 14px;
-      border-radius: var(--radius);
+      padding: 10px 13px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      word-wrap: break-word;
+      max-width: 88%;
       white-space: pre-wrap;
+      word-wrap: break-word;
     }
 
     .msg.user {
       align-self: flex-end;
-      background: var(--bg-user);
-      border-color: rgba(88, 166, 255, 0.3);
+      background: var(--surface-2);
     }
 
     .msg.assistant {
       align-self: flex-start;
-      background: var(--bg-panel);
-      max-width: 95%;
+      background: var(--surface);
+      max-width: 94%;
     }
 
     .msg.error {
       align-self: center;
-      background: rgba(248, 81, 73, 0.12);
-      border-color: rgba(248, 81, 73, 0.45);
-      color: #ffa198;
+      background: rgba(224, 90, 90, 0.1);
+      border-color: rgba(224, 90, 90, 0.4);
+      color: #f39c9c;
       font-size: 13px;
     }
 
-    .msg-role {
+    .msg-meta {
       font-size: 11px;
-      font-weight: 700;
       color: var(--muted);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
+      margin-bottom: 3px;
     }
 
     .composer {
       display: flex;
       align-items: flex-end;
       gap: 8px;
-      padding: 10px 14px 14px;
-      background: var(--bg-panel);
+      padding: 10px 14px 12px;
+      background: var(--surface);
       border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
 
-    textarea#prompt {
+    textarea {
       flex: 1;
       resize: none;
-      min-height: 44px;
-      max-height: 150px;
-      padding: 11px 13px;
-      border-radius: 12px;
+      min-height: 40px;
+      max-height: 140px;
+      padding: 9px 12px;
+      border-radius: 6px;
       border: 1px solid var(--border);
-      background: var(--bg-app);
+      background: var(--bg);
       color: var(--text);
       font-family: inherit;
       font-size: 15px;
@@ -285,180 +267,431 @@
       outline: none;
     }
 
-    textarea#prompt:focus {
+    textarea:focus {
       border-color: var(--accent);
     }
 
-    .btn-send {
-      min-width: 68px;
-      height: 44px;
-      border-radius: 12px;
-      font-size: 14px;
+    .send-btn {
+      height: 40px;
+      padding: 0 14px;
     }
 
-    footer.legal-bar {
-      text-align: center;
-      font-size: 11px;
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 12px;
       color: var(--muted);
-      padding: 4px 10px 8px;
-      background: var(--bg-panel);
-      flex-shrink: 0;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .full-w {
+      width: 100%;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand-group">
-        <div class="brand-badge">A</div>
-        <div>
-          <div class="brand-title">Axion™</div>
-          <div class="brand-sub">Axion™ Cloud Inference</div>
-        </div>
-      </div>
-      <div class="header-controls">
-        <div id="quotaBadge" class="quota-pill" title="Daily request limit (resets 00:00 UTC)">
-          100 / 100 left
-        </div>
-        <button id="clearBtn" class="btn" type="button" title="Clear chat">Clear</button>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">Axion™</div>
+      <div class="topbar-right">
+        <span id="quotaText" class="quota">Sign in (100/d)</span>
+        <span id="userChip" class="user-chip" style="display: none;"></span>
+        <button id="authBtn" class="btn" type="button">Sign in</button>
+        <button id="clearBtn" class="btn" type="button">Clear</button>
       </div>
     </header>
 
-    <div class="toolbar">
-      <select id="modelSelect" class="model-select" aria-label="Choose AI model">
-        <option value="@cf/meta/llama-3.1-8b-instruct">Llama 3.1 8B Instruct</option>
+    <div class="subbar">
+      <select id="modelSelect" aria-label="Model">
+        <option value="@cf/meta/llama-3.1-8b-instruct">Llama 3.1 8B</option>
         <option value="@cf/meta/llama-3.2-11b-vision-instruct">Llama 3.2 11B Vision</option>
         <option value="@cf/deepseek-ai/deepseek-r1-distill-qwen-32b">DeepSeek R1 Distill Qwen 32B</option>
       </select>
-      <div class="status-text">
+      <div class="status">
         <span id="statusDot" class="dot"></span>
-        <span id="statusLabel">Ready</span>
+        <span id="statusText">Sign in required</span>
       </div>
     </div>
 
-    <main id="chat">
-      <div id="emptyState" class="empty-state">
-        <h2>Axion™ Assistant</h2>
-        <p>Powered by Cloudflare Workers AI at <code>nexus.axmcp.workers.dev</code> with a 100-request daily limit.</p>
+    <main id="feed" class="feed">
+      <div id="emptyState" class="empty">
+        <h1>Axion™</h1>
+        <p>Sign in with a username or Discord to start chatting. Each signed-in account gets 100 requests per day.</p>
       </div>
     </main>
 
-    <form id="composerForm" class="composer">
-      <textarea
-        id="prompt"
-        rows="1"
-        placeholder="Message Axion™..."
-        autocomplete="off"
-        autocapitalize="sentences"
-        spellcheck="true"
-      ></textarea>
-      <button id="sendBtn" class="btn btn-primary btn-send" type="submit">Send</button>
+    <form id="composer" class="composer">
+      <textarea id="input" rows="1" placeholder="Sign in to send a message..." autocomplete="off"></textarea>
+      <button id="sendBtn" class="btn btn-primary send-btn" type="submit" disabled>Send</button>
     </form>
+  </div>
 
-    <footer class="legal-bar">Axion™ — Daily limit: 100 requests</footer>
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="authTitle">Sign in to Axion™</h2>
+        <button id="closeModalBtn" class="btn" type="button">Close</button>
+      </div>
+
+      <form id="localLoginForm">
+        <div class="field">
+          <label for="usernameInput">Username</label>
+          <input id="usernameInput" type="text" placeholder="Enter your username" required />
+        </div>
+        <div class="field">
+          <label for="passwordInput">Passcode / Password (optional local)</label>
+          <input id="passwordInput" type="password" placeholder="••••••••" />
+        </div>
+        <button class="btn btn-primary full-w" type="submit">Sign in</button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <button id="discordLoginBtn" class="btn btn-discord full-w" type="button">
+        Continue with Discord
+      </button>
+      <button id="signOutBtn" class="btn full-w" type="button" style="margin-top: 8px; display: none;">
+        Sign out
+      </button>
+    </div>
   </div>
 
   <script>
     const WORKER_URL = "https://nexus.axmcp.workers.dev/";
     const DAILY_LIMIT = 100;
-    const STORAGE_KEY = "axion_chat_history_v1";
 
-    const chatEl = document.getElementById("chat");
-    const emptyStateEl = document.getElementById("emptyState");
-    const formEl = document.getElementById("composerForm");
-    const promptEl = document.getElementById("prompt");
+    const DISCORD_CLIENT_ID = "1582670785263444042";
+    const DISCORD_REDIRECT_URI = window.location.origin + window.location.pathname;
+
+    const HISTORY_KEY = "axion_messages_v1";
+    const SESSION_KEY = "axion_session_v1";
+
+    const feedEl = document.getElementById("feed");
+    const emptyEl = document.getElementById("emptyState");
+    const formEl = document.getElementById("composer");
+    const inputEl = document.getElementById("input");
     const sendBtn = document.getElementById("sendBtn");
     const clearBtn = document.getElementById("clearBtn");
     const modelSelect = document.getElementById("modelSelect");
-    const quotaBadge = document.getElementById("quotaBadge");
+    const quotaEl = document.getElementById("quotaText");
     const statusDot = document.getElementById("statusDot");
-    const statusLabel = document.getElementById("statusLabel");
+    const statusText = document.getElementById("statusText");
+
+    const authBtn = document.getElementById("authBtn");
+    const userChip = document.getElementById("userChip");
+    const authModal = document.getElementById("authModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const localLoginForm = document.getElementById("localLoginForm");
+    const usernameInput = document.getElementById("usernameInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const discordLoginBtn = document.getElementById("discordLoginBtn");
+    const signOutBtn = document.getElementById("signOutBtn");
 
     let messages = [];
-    let isStreaming = false;
+    let session = null;
+    let streaming = false;
 
-    function loadHistory() {
+    function getUserKey() {
+      if (!session || !session.name) return "";
+      const cleanName = String(session.name).trim().toLowerCase();
+      if (!cleanName) return "";
+      if (session.provider === "discord" && session.id) {
+        return `discord:${session.id}`;
+      }
+      return `${session.provider || "local"}:${cleanName}`;
+    }
+
+    function setStatus(label, isErr = false) {
+      statusText.textContent = label;
+      statusDot.classList.toggle("err", isErr);
+    }
+
+    function setQuota(remaining, limit = DAILY_LIMIT) {
+      if (!getUserKey()) {
+        quotaEl.textContent = `Sign in (${limit}/d)`;
+        return;
+      }
+      const rem = Math.max(0, Number.isFinite(remaining) ? remaining : limit);
+      quotaEl.textContent = `${rem} / ${limit}`;
+    }
+
+    function updateComposerLock() {
+      const signedIn = Boolean(getUserKey());
+      sendBtn.disabled = streaming || !signedIn;
+      inputEl.placeholder = signedIn ? "Write a message..." : "Sign in to send a message...";
+      if (!signedIn) {
+        setStatus("Sign in required", false);
+        setQuota(DAILY_LIMIT, DAILY_LIMIT);
+      } else if (!streaming) {
+        setStatus("Ready", false);
+      }
+    }
+
+    function saveSession() {
+      if (session && getUserKey()) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      } else {
+        session = null;
+        localStorage.removeItem(SESSION_KEY);
+      }
+      renderAuthUI();
+      updateComposerLock();
+      fetchQuota();
+    }
+
+    function renderAuthUI() {
+      if (session && getUserKey()) {
+        userChip.style.display = "inline-flex";
+        userChip.textContent = session.provider === "discord" ? `@${session.name}` : session.name;
+        authBtn.textContent = "Account";
+        signOutBtn.style.display = "inline-flex";
+      } else {
+        userChip.style.display = "none";
+        userChip.textContent = "";
+        authBtn.textContent = "Sign in";
+        signOutBtn.style.display = "none";
+      }
+    }
+
+    function openModal() {
+      if (session && session.provider === "local") {
+        usernameInput.value = session.name || "";
+      } else {
+        usernameInput.value = "";
+      }
+      authModal.classList.add("open");
+    }
+
+    function closeModal() {
+      authModal.classList.remove("open");
+    }
+
+    async function handleDiscordCallback() {
+      if (!window.location.hash || !window.location.hash.includes("access_token=")) return;
+      const params = new URLSearchParams(window.location.hash.slice(1));
+      const token = params.get("access_token");
+      if (!token) return;
+
+      history.replaceState(null, "", DISCORD_REDIRECT_URI);
+
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) messages = parsed;
-        }
-      } catch (_) {}
-      renderMessages();
+        setStatus("Signing in...");
+        const res = await fetch("https://discord.com/api/users/@me", {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error("Discord profile fetch failed");
+        const profile = await res.json();
+        session = {
+          provider: "discord",
+          id: profile.id,
+          name: profile.global_name || profile.username || "Discord User"
+        };
+        saveSession();
+      } catch (_) {
+        setStatus("Discord sign-in failed", true);
+      }
     }
 
-    function saveHistory() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-40)));
-      } catch (_) {}
-    }
+    discordLoginBtn.addEventListener("click", () => {
+      if (!DISCORD_CLIENT_ID || DISCORD_CLIENT_ID === "YOUR_DISCORD_CLIENT_ID") {
+        appendMessage("error", "Set DISCORD_CLIENT_ID in index.html to enable Discord sign-in.");
+        closeModal();
+        return;
+      }
+      const authUrl = new URL("https://discord.com/oauth2/authorize");
+      authUrl.searchParams.set("client_id", DISCORD_CLIENT_ID);
+      authUrl.searchParams.set("redirect_uri", DISCORD_REDIRECT_URI);
+      authUrl.searchParams.set("response_type", "token");
+      authUrl.searchParams.set("scope", "identify");
+      window.location.href = authUrl.toString();
+    });
 
-    function setQuotaDisplay(remaining, limit = DAILY_LIMIT) {
-      const safeRem = Math.max(0, Number.isFinite(remaining) ? remaining : limit);
-      quotaBadge.textContent = `${safeRem} / ${limit} left`;
-      quotaBadge.classList.toggle("low", safeRem <= 10);
-    }
+    localLoginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = usernameInput.value.trim();
+      if (!name) return;
+      session = {
+        provider: "local",
+        name
+      };
+      passwordInput.value = "";
+      saveSession();
+      closeModal();
+    });
 
-    function setStatus(text, isWarn = false) {
-      statusLabel.textContent = text;
-      statusDot.classList.toggle("warn", isWarn);
-    }
+    signOutBtn.addEventListener("click", () => {
+      session = null;
+      saveSession();
+      closeModal();
+    });
 
-    function appendBubble(role, content = "") {
-      if (emptyStateEl) emptyStateEl.style.display = "none";
+    authBtn.addEventListener("click", openModal);
+    closeModalBtn.addEventListener("click", closeModal);
+    authModal.addEventListener("click", (e) => {
+      if (e.target === authModal) closeModal();
+    });
 
-      const div = document.createElement("div");
-      div.className = `msg ${role}`;
+    function appendMessage(role, content = "") {
+      if (emptyEl) emptyEl.style.display = "none";
 
-      const roleLabel = document.createElement("div");
-      roleLabel.className = "msg-role";
-      roleLabel.textContent = role === "user" ? "You" : role === "assistant" ? "Axion™" : "Notice";
+      const box = document.createElement("div");
+      box.className = `msg ${role}`;
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.textContent = role === "user"
+        ? (session?.name || "You")
+        : role === "assistant"
+          ? "Axion™"
+          : "Notice";
 
       const body = document.createElement("div");
-      body.className = "msg-body";
       body.textContent = content;
 
-      div.appendChild(roleLabel);
-      div.appendChild(body);
-      chatEl.appendChild(div);
-      chatEl.scrollTop = chatEl.scrollHeight;
+      box.appendChild(meta);
+      box.appendChild(body);
+      feedEl.appendChild(box);
+      feedEl.scrollTop = feedEl.scrollHeight;
       return body;
     }
 
-    function renderMessages() {
-      chatEl.querySelectorAll(".msg").forEach((el) => el.remove());
+    function renderFeed() {
+      feedEl.querySelectorAll(".msg").forEach((el) => el.remove());
       if (!messages.length) {
-        if (emptyStateEl) emptyStateEl.style.display = "block";
+        if (emptyEl) emptyEl.style.display = "block";
         return;
       }
-      if (emptyStateEl) emptyStateEl.style.display = "none";
+      if (emptyEl) emptyEl.style.display = "none";
       for (const m of messages) {
-        appendBubble(m.role, m.content);
+        appendMessage(m.role, m.content);
       }
-      chatEl.scrollTop = chatEl.scrollHeight;
+      feedEl.scrollTop = feedEl.scrollHeight;
     }
 
-    async function refreshQuota() {
+    function saveMessages() {
       try {
-        const base = WORKER_URL.replace(/\/+$/, "");
-        const res = await fetch(`${base}/quota`, { method: "GET" });
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(messages.slice(-40)));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const rawSession = localStorage.getItem(SESSION_KEY);
+        if (rawSession) session = JSON.parse(rawSession);
+      } catch (_) {}
+      renderAuthUI();
+      updateComposerLock();
+
+      try {
+        const rawMsg = localStorage.getItem(HISTORY_KEY);
+        if (rawMsg) {
+          const parsed = JSON.parse(rawMsg);
+          if (Array.isArray(parsed)) messages = parsed;
+        }
+      } catch (_) {}
+      renderFeed();
+    }
+
+    async function fetchQuota() {
+      const userKey = getUserKey();
+      if (!userKey) {
+        setQuota(DAILY_LIMIT, DAILY_LIMIT);
+        return;
+      }
+      try {
+        const url = new URL(WORKER_URL.replace(/\/+$/, "") + "/quota");
+        url.searchParams.set("user", userKey);
+        const res = await fetch(url.toString(), {
+          headers: { "X-Axion-User": userKey }
+        });
         if (!res.ok) return;
         const data = await res.json();
         if (typeof data.remaining === "number") {
-          setQuotaDisplay(data.remaining, data.limit || DAILY_LIMIT);
+          setQuota(data.remaining, data.limit || DAILY_LIMIT);
         }
       } catch (_) {}
     }
 
-    function autoResizeTextarea() {
-      promptEl.style.height = "auto";
-      promptEl.style.height = Math.min(promptEl.scrollHeight, 150) + "px";
+    function resizeInput() {
+      inputEl.style.height = "auto";
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + "px";
     }
 
-    promptEl.addEventListener("input", autoResizeTextarea);
-
-    promptEl.addEventListener("keydown", (e) => {
+    inputEl.addEventListener("input", resizeInput);
+    inputEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         formEl.requestSubmit();
@@ -466,71 +699,81 @@
     });
 
     clearBtn.addEventListener("click", () => {
-      if (isStreaming) return;
+      if (streaming) return;
       messages = [];
-      localStorage.removeItem(STORAGE_KEY);
-      renderMessages();
+      localStorage.removeItem(HISTORY_KEY);
+      renderFeed();
     });
 
     formEl.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (isStreaming) return;
+      if (streaming) return;
 
-      const text = promptEl.value.trim();
+      const userKey = getUserKey();
+      if (!userKey) {
+        openModal();
+        return;
+      }
+
+      const text = inputEl.value.trim();
       if (!text) return;
 
-      promptEl.value = "";
-      autoResizeTextarea();
+      inputEl.value = "";
+      resizeInput();
 
       messages.push({ role: "user", content: text });
-      appendBubble("user", text);
-      saveHistory();
+      appendMessage("user", text);
+      saveMessages();
 
-      const replyBody = appendBubble("assistant", "");
-      isStreaming = true;
-      sendBtn.disabled = true;
-      setStatus("Thinking...");
+      const replyEl = appendMessage("assistant", "");
+      streaming = true;
+      updateComposerLock();
+      setStatus("Working...");
 
       try {
         const res = await fetch(WORKER_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Axion-User": userKey
+          },
           body: JSON.stringify({
             model: modelSelect.value,
             messages: messages.slice(-16),
-          }),
+            user: userKey
+          })
         });
 
-        const remHeader = res.headers.get("X-RateLimit-Remaining");
-        const limHeader = res.headers.get("X-RateLimit-Limit");
-        if (remHeader !== null) {
-          setQuotaDisplay(Number(remHeader), Number(limHeader) || DAILY_LIMIT);
+        const remHdr = res.headers.get("X-RateLimit-Remaining");
+        const limHdr = res.headers.get("X-RateLimit-Limit");
+        if (remHdr !== null) {
+          setQuota(Number(remHdr), Number(limHdr) || DAILY_LIMIT);
         }
 
         if (!res.ok) {
           let errMsg = `Request failed (${res.status})`;
           try {
-            const errJson = await res.json();
-            if (errJson.error) errMsg = errJson.error;
+            const errData = await res.json();
+            if (errData.error) errMsg = errData.error;
           } catch (_) {}
-          replyBody.parentElement.remove();
-          appendBubble("error", errMsg);
-          setStatus(res.status === 429 ? "Limit reached" : "Error", true);
+          replyEl.parentElement.remove();
+          appendMessage("error", errMsg);
+          setStatus(res.status === 429 ? "Limit reached" : res.status === 401 ? "Sign in required" : "Error", true);
           return;
         }
 
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
-        let buffer = "";
-        let fullReply = "";
+        let buf = "";
+        let full = "";
 
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
-          buffer += decoder.decode(value, { stream: true });
+          buf += decoder.decode(value, { stream: true });
 
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
+          const lines = buf.split("\n");
+          buf = lines.pop() || "";
 
           for (const line of lines) {
             const trimmed = line.trim();
@@ -538,39 +781,39 @@
             const payload = trimmed.slice(5).trim();
             if (!payload || payload === "[DONE]") continue;
             try {
-              const parsed = JSON.parse(payload);
-              const token = parsed.response ?? parsed.choices?.[0]?.delta?.content ?? "";
+              const obj = JSON.parse(payload);
+              const token = obj.response ?? obj.choices?.[0]?.delta?.content ?? "";
               if (token) {
-                fullReply += token;
-                replyBody.textContent = fullReply;
-                chatEl.scrollTop = chatEl.scrollHeight;
+                full += token;
+                replyEl.textContent = full;
+                feedEl.scrollTop = feedEl.scrollHeight;
               }
             } catch (_) {}
           }
         }
 
-        if (!fullReply) {
-          fullReply = "(Empty response)";
-          replyBody.textContent = fullReply;
+        if (!full) {
+          full = "(No response)";
+          replyEl.textContent = full;
         }
 
-        messages.push({ role: "assistant", content: fullReply });
-        saveHistory();
+        messages.push({ role: "assistant", content: full });
+        saveMessages();
         setStatus("Ready", false);
-        refreshQuota();
+        fetchQuota();
       } catch (err) {
-        replyBody.parentElement.remove();
-        appendBubble("error", err?.message || "Network error contacting Axion™ Worker.");
+        replyEl.parentElement.remove();
+        appendMessage("error", err?.message || "Connection error.");
         setStatus("Offline", true);
       } finally {
-        isStreaming = false;
-        sendBtn.disabled = false;
-        promptEl.focus();
+        streaming = false;
+        updateComposerLock();
+        if (getUserKey()) inputEl.focus();
       }
     });
 
-    loadHistory();
-    refreshQuota();
+    loadState();
+    handleDiscordCallback().finally(fetchQuota);
   </script>
 </body>
 </html>

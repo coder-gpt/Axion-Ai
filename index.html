@@ -9,6 +9,7 @@
       --bg: #111317;
       --surface: #181b20;
       --surface-2: #20242b;
+      --code-bg: #0d0f12;
       --border: #2a2f39;
       --text: #eceff4;
       --muted: #9aa2b1;
@@ -31,7 +32,7 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 15px;
-      line-height: 1.5;
+      line-height: 1.55;
       overflow: hidden;
     }
 
@@ -39,7 +40,7 @@
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      max-width: 820px;
+      max-width: 840px;
       margin: 0 auto;
     }
 
@@ -211,9 +212,9 @@
       padding: 10px 13px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      max-width: 88%;
-      white-space: pre-wrap;
+      max-width: 90%;
       word-wrap: break-word;
+      overflow-wrap: anywhere;
     }
 
     .msg.user {
@@ -224,7 +225,7 @@
     .msg.assistant {
       align-self: flex-start;
       background: var(--surface);
-      max-width: 94%;
+      max-width: 96%;
     }
 
     .msg.error {
@@ -238,7 +239,63 @@
     .msg-meta {
       font-size: 11px;
       color: var(--muted);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
+    }
+
+    .msg-body {
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .prose-line {
+      white-space: pre-wrap;
+      margin: 0 0 6px;
+    }
+
+    .prose-line:last-child {
+      margin-bottom: 0;
+    }
+
+    code.inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.9em;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #c9d6ff;
+    }
+
+    .code-block {
+      margin: 8px 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      background: #141820;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--muted);
+      text-transform: lowercase;
+    }
+
+    .code-block pre {
+      margin: 0;
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #e6edf3;
+      tab-size: 4;
     }
 
     .composer {
@@ -255,7 +312,7 @@
       flex: 1;
       resize: none;
       min-height: 40px;
-      max-height: 140px;
+      max-height: 220px;
       padding: 9px 12px;
       border-radius: 6px;
       border: 1px solid var(--border);
@@ -389,7 +446,7 @@
     <main id="feed" class="feed">
       <div id="emptyState" class="empty">
         <h1>Axion™</h1>
-        <p>Sign in with a username or Discord to chat. Each signed-in user has a 100-request daily limit.</p>
+        <p>Sign in with a username or Discord to chat. No character cap on prompts or replies, and code blocks like <code>lua</code> are formatted cleanly.</p>
       </div>
     </main>
 
@@ -433,7 +490,7 @@
     const WORKER_URL = "https://nexus.axmcp.workers.dev/";
     const DAILY_LIMIT = 100;
 
-    const DISCORD_CLIENT_ID = "1582670785263444042";
+    const DISCORD_CLIENT_ID = "YOUR_DISCORD_CLIENT_ID";
     const DISCORD_REDIRECT_URI = window.location.origin + window.location.pathname;
 
     const HISTORY_KEY = "axion_messages_v1";
@@ -470,6 +527,84 @@
     let messages = [];
     let session = null;
     let streaming = false;
+
+    function renderInlineText(container, text) {
+      // Supports `code`, **bold**, and *italic* safely via DOM nodes
+      const tokenRegex = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+        const tok = match[0];
+        if (tok.startsWith("`") && tok.endsWith("`")) {
+          const code = document.createElement("code");
+          code.className = "inline-code";
+          code.textContent = tok.slice(1, -1);
+          container.appendChild(code);
+        } else if (tok.startsWith("**") && tok.endsWith("**")) {
+          const strong = document.createElement("strong");
+          strong.textContent = tok.slice(2, -2);
+          container.appendChild(strong);
+        } else if (tok.startsWith("*") && tok.endsWith("*")) {
+          const em = document.createElement("em");
+          em.textContent = tok.slice(1, -1);
+          container.appendChild(em);
+        }
+        lastIndex = match.index + tok.length;
+      }
+
+      if (lastIndex < text.length) {
+        container.appendChild(document.createTextNode(text.slice(lastIndex)));
+      }
+    }
+
+    function renderFormattedContent(container, rawText) {
+      container.textContent = "";
+      const text = String(rawText ?? "");
+      const fenceRegex = /```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = fenceRegex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          const prose = document.createElement("div");
+          prose.className = "prose-line";
+          renderInlineText(prose, text.slice(lastIndex, match.index));
+          container.appendChild(prose);
+        }
+
+        const lang = (match[1] || "code").trim();
+        const codeContent = match[2].replace(/\n$/, "");
+
+        const block = document.createElement("div");
+        block.className = "code-block";
+
+        const header = document.createElement("div");
+        header.className = "code-header";
+        header.textContent = lang;
+
+        const pre = document.createElement("pre");
+        const codeEl = document.createElement("code");
+        codeEl.textContent = codeContent;
+        pre.appendChild(codeEl);
+
+        block.appendChild(header);
+        block.appendChild(pre);
+        container.appendChild(block);
+
+        lastIndex = match.index + match[0].length;
+      }
+
+      if (lastIndex < text.length) {
+        const prose = document.createElement("div");
+        prose.className = "prose-line";
+        renderInlineText(prose, text.slice(lastIndex));
+        container.appendChild(prose);
+      }
+    }
 
     function getUserKey() {
       if (!session || !session.name) return "";
@@ -516,7 +651,7 @@
     function updateComposerLock() {
       const signedIn = Boolean(getUserKey());
       sendBtn.disabled = streaming || !signedIn;
-      inputEl.placeholder = signedIn ? "Write a message..." : "Sign in to send a message...";
+      inputEl.placeholder = signedIn ? "Write a message (no character limit)..." : "Sign in to send a message...";
       if (!signedIn) {
         setStatus("Sign in required", false);
         setQuota(DAILY_LIMIT, DAILY_LIMIT);
@@ -637,7 +772,8 @@
           : "Notice";
 
       const body = document.createElement("div");
-      body.textContent = content;
+      body.className = "msg-body";
+      renderFormattedContent(body, content);
 
       box.appendChild(meta);
       box.appendChild(body);
@@ -661,7 +797,7 @@
 
     function saveMessages() {
       try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(messages.slice(-40)));
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(messages));
       } catch (_) {}
     }
 
@@ -705,7 +841,7 @@
 
     function resizeInput() {
       inputEl.style.height = "auto";
-      inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + "px";
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 220) + "px";
     }
 
     inputEl.addEventListener("input", resizeInput);
@@ -724,7 +860,7 @@
     });
 
     function buildPayloadMessages(model, latestUserText) {
-      const base = [...messages.slice(-15), { role: "user", content: latestUserText }];
+      const base = [...messages.slice(0, -1), { role: "user", content: latestUserText }];
       if (LICENSE_AGREE_MODELS.has(model) && !getAgreedModels().has(model)) {
         return [
           { role: "user", content: "agree" },
@@ -818,7 +954,7 @@
               const token = obj.response ?? obj.choices?.[0]?.delta?.content ?? "";
               if (token) {
                 full += token;
-                replyEl.textContent = full;
+                renderFormattedContent(replyEl, full);
                 feedEl.scrollTop = feedEl.scrollHeight;
               }
             } catch (_) {}
@@ -831,7 +967,7 @@
 
         if (!full) {
           full = "(No response)";
-          replyEl.textContent = full;
+          renderFormattedContent(replyEl, full);
         }
 
         messages.push({ role: "assistant", content: full });
